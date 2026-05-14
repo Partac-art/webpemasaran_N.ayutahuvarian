@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kelola Akun Admin — N.Ayu Tahu</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Dancing+Script:wght@600&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --primary: #FF7F50;
+            --primary-light: #FFA07A;
+            --danger: #e74c3c;
+            --danger-light: #ff6b6b;
+            --success: #00b894;
+            --warning: #e8a020;
+            --dark: #2d3436;
+            --gray: #636e72;
+            --light: #f8f9fa;
+            --border: #e0e0e0;
+            --shadow: 0 4px 20px rgba(0,0,0,0.08);
+            --shadow-lg: 0 8px 32px rgba(0,0,0,0.14);
+            --radius: 14px;
+            --transition: all 0.25s ease;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #fff5f2 0%, #ffeee8 50%, #fff8f5 100%);
+            min-height: 100vh;
+            color: var(--dark);
+        }
+
+        /* ── TOP BAR ── */
+        .topbar {
+            background: white;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+            padding: 0 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 64px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .topbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+        }
+        .topbar-brand .icon { font-size: 1.6rem; color: var(--primary); }
+        .topbar-brand .name { font-family: 'Dancing Script', cursive; font-size: 1.5rem; color: var(--dark); }
+        .topbar-title {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--gray);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .topbar-title i { color: var(--primary); }
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 8px 18px;
+            background: var(--light);
+            border: 1.5px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--gray);
+            text-decoration: none;
+            transition: var(--transition);
+        }
+        .back-btn:hover { background: var(--primary); color: white; border-color: var(--primary); }
+
+        /* ── MAIN LAYOUT ── */
+        .page-wrapper {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 36px 20px 60px;
+        }
+        .page-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        .page-header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--dark);
+            margin-bottom: 8px;
+        }
+        .page-header h1 span { color: var(--primary); }
+        .page-header p { color: var(--gray); font-size: 0.95rem; }
+
+        /* ── GATE (master password) ── */
+        #gateScreen {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: calc(100vh - 140px);
+        }
+        .gate-card {
+            background: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-lg);
+            padding: 44px 40px;
+            width: 100%;
+            max-width: 420px;
+            text-align: center;
+        }
+        .gate-card .gate-icon {
+            font-size: 3rem;
+            color: var(--primary);
+            margin-bottom: 16px;
+        }
+        .gate-card h2 { font-size: 1.4rem; margin-bottom: 8px; }
+        .gate-card p { color: var(--gray); font-size: 0.88rem; margin-bottom: 28px; line-height: 1.6; }
+        .gate-hint {
+            font-size: 0.75rem;
+            color: #aaa;
+            margin-top: 14px;
+        }
+
+        /* ── CARDS GRID ── */
+        #mainScreen { display: none; }
+        .cards-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+        @media (max-width: 680px) {
+            .cards-grid { grid-template-columns: 1fr; }
+        }
+
+        .card {
+            background: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            border: 1.5px solid transparent;
+            transition: var(--transition);
+        }
+        .card:hover { border-color: var(--primary); box-shadow: var(--shadow-lg); }
+        .card-header {
+            padding: 20px 24px 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1.5px solid #f5f5f5;
+        }
+        .card-header-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            color: white;
+            flex-shrink: 0;
+        }
+        .icon-blue { background: linear-gradient(135deg, #667eea, #764ba2); }
+        .icon-orange { background: linear-gradient(135deg, #FF7F50, #ff5722); }
+        .icon-red { background: linear-gradient(135deg, #e74c3c, #c0392b); }
+        .icon-green { background: linear-gradient(135deg, #00b894, #00cec9); }
+        .card-header h3 { font-size: 1rem; font-weight: 700; }
+        .card-header p { font-size: 0.78rem; color: var(--gray); margin-top: 2px; }
+        .card-body { padding: 20px 24px 24px; }
+
+        /* ── FORM FIELDS ── */
+        .field { margin-bottom: 16px; }
+        .field label {
+            display: block;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: #555;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 6px;
+        }
+        .field input, .field select {
+            width: 100%;
+            padding: 11px 14px;
+            border: 1.5px solid var(--border);
+            border-radius: 9px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.9rem;
+            color: var(--dark);
+            background: #fafafa;
+            outline: none;
+            transition: var(--transition);
+        }
+        .field input:focus, .field select:focus {
+            border-color: var(--primary);
+            background: white;
+            box-shadow: 0 0 0 3px rgba(255,127,80,0.12);
+        }
+        .field .input-wrap {
+            position: relative;
+        }
+        .field .input-wrap input { padding-right: 42px; }
+        .field .toggle-pw {
+            position: absolute;
+            right: 13px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: var(--gray);
+            cursor: pointer;
+            font-size: 0.9rem;
+            padding: 0;
+        }
+        .field .toggle-pw:hover { color: var(--primary); }
+        .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+        /* ── STRENGTH BAR ── */
+        .strength-bar-wrap { margin-top: 6px; }
+        .strength-bar {
+            height: 4px;
+            border-radius: 2px;
+            background: #eee;
+            overflow: hidden;
+            margin-bottom: 4px;
+        }
+        .strength-fill {
+            height: 100%;
+            border-radius: 2px;
+            width: 0%;
+            transition: width 0.3s, background 0.3s;
+        }
+        .strength-label { font-size: 0.72rem; color: #aaa; }
+
+        /* ── BUTTONS ── */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 11px 22px;
+            border: none;
+            border-radius: 9px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.88rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+            width: 100%;
+        }
+        .btn-primary-s {
+            background: linear-gradient(135deg, var(--primary), #ff5722);
+            color: white;
+            box-shadow: 0 4px 14px rgba(255,127,80,0.35);
+        }
+        .btn-primary-s:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(255,127,80,0.45); }
+        .btn-danger-s {
+            background: linear-gradient(135deg, var(--danger), #c0392b);
+            color: white;
+            box-shadow: 0 4px 14px rgba(231,76,60,0.3);
+        }
+        .btn-danger-s:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(231,76,60,0.4); }
+        .btn-success-s {
+            background: linear-gradient(135deg, var(--success), #00cec9);
+            color: white;
+            box-shadow: 0 4px 14px rgba(0,184,148,0.3);
+        }
+        .btn-success-s:hover { transform: translateY(-1px); }
+        .btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none !important; }
+
+        /* ── ALERT MESSAGES ── */
+        .alert {
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-size: 0.82rem;
+            font-weight: 500;
+            margin-top: 12px;
+            display: none;
+            align-items: center;
+            gap: 8px;
+        }
+        .alert.show { display: flex; }
+        .alert-success { background: #d4edda; color: #155724; }
+        .alert-error   { background: #f8d7da; color: #721c24; }
+        .alert-warning { background: #fff3cd; color: #856404; }
+
+        /* ── ACCOUNTS TABLE ── */
+        .accounts-card {
+            background: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            margin-bottom: 24px;
+        }
+        .accounts-card .card-header {
+            border-bottom: 1.5px solid #f5f5f5;
+        }
+        .accounts-table { width: 100%; border-collapse: collapse; }
+        .accounts-table thead th {
+            background: #f8f9fa;
+            padding: 12px 16px;
+            text-align: left;
+            font-size: 0.78rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--gray);
+            border-bottom: 1.5px solid var(--border);
+        }
+        .accounts-table tbody td {
+            padding: 14px 16px;
+            border-bottom: 1px solid #f5f5f5;
+            font-size: 0.88rem;
+            vertical-align: middle;
+        }
+        .accounts-table tbody tr:last-child td { border-bottom: none; }
+        .accounts-table tbody tr:hover { background: #fdfcfc; }
+        .account-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), #ff5722);
+            color: white;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.9rem;
+            margin-right: 10px;
+        }
+        .badge-default { background: #e8f5e9; color: #2e7d32; padding: 3px 10px; border-radius: 20px; font-size: 0.72rem; font-weight: 700; }
+        .badge-custom  { background: #e3f2fd; color: #1565c0; padding: 3px 10px; border-radius: 20px; font-size: 0.72rem; font-weight: 700; }
+        .badge-local   { background: #fff8e1; color: #f57f17; padding: 3px 10px; border-radius: 20px; font-size: 0.72rem; font-weight: 700; }
+        .tbl-action {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 12px;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            margin-left: 4px;
+        }
+        .tbl-reset { background: #fff3cd; color: #856404; }
+        .tbl-reset:hover { background: #ffc107; color: #333; }
+        .tbl-delete { background: #f8d7da; color: #721c24; }
+        .tbl-delete:hover { background: #e74c3c; color: white; }
+
+        /* ── DIVIDER ── */
+        .divider {
+            border: none;
+            border-top: 1.5px dashed var(--border);
+            margin: 28px 0;
+        }
+
+        /* ── DANGER ZONE ── */
+        .danger-zone {
+            background: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            border: 1.5px solid #fde8e8;
+            overflow: hidden;
+        }
+        .danger-zone .card-header {
+            background: linear-gradient(135deg, #fde8e8, #fff5f5);
+            border-bottom: 1.5px solid #fde8e8;
+        }
+        .danger-zone .card-body { padding: 20px 24px 24px; }
+        .danger-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 0;
+            border-bottom: 1px solid #f5f5f5;
+            gap: 16px;
+        }
+        .danger-item:last-child { border-bottom: none; padding-bottom: 0; }
+        .danger-item-info h4 { font-size: 0.9rem; font-weight: 700; color: var(--dark); }
+        .danger-item-info p  { font-size: 0.78rem; color: var(--gray); margin-top: 2px; }
+        .btn-sm {
+            padding: 8px 18px;
+            font-size: 0.82rem;
+            border-radius: 8px;
+            white-space: nowrap;
+            width: auto;
+        }
+
+        /* ── MODAL CONFIRM ── */
+        .overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.6);
+            z-index: 500;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .overlay.active { display: flex; }
+        .confirm-box {
+            background: white;
+            border-radius: var(--radius);
+            padding: 36px 32px;
+            max-width: 400px;
+            width: 100%;
+            text-align: center;
+            animation: popIn 0.25s ease;
+        }
+        @keyframes popIn { from { opacity:0; transform: scale(0.9); } to { opacity:1; transform: scale(1); } }
+        .confirm-box .ci { font-size: 2.8rem; margin-bottom: 14px; }
+        .confirm-box h3 { font-size: 1.15rem; margin-bottom: 8px; }
+        .confirm-box p  { font-size: 0.85rem; color: var(--gray); margin-bottom: 24px; line-height: 1.6; }
+        .confirm-btns   { display: flex; gap: 12px; }
+
+        /* ── TOAST ── */
+        .toast {
+            position: fixed;
+            bottom: 28px;
+            left: 50%;
+            transform: translateX(-50%) translateY(80px);
+            background: var(--dark);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 30px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            box-shadow: 0 8px 28px rgba(0,0,0,0.2);
+            z-index: 9999;
+            transition: transform 0.35s cubic-bezier(0.34,1.56,0.64,1), opacity 0.35s ease;
+            opacity: 0;
+            white-space: nowrap;
+        }
+        .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+        .toast.success { background: var(--success); }
+        .toast.error   { background: var(--danger); }
+        .toast.warning { background: var(--warning); }
+
+        /* ── RESPONSIVE ── */
+        @media (max-width: 480px) {
+            .topbar { padding: 0 16px; }
+            .topbar-title { display: none; }
+            .page-wrapper { padding: 24px 16px 48px; }
+            .gate-card { padding: 32px 24px; }
+            .card-body { padding: 16px 18px 20px; }
+            .field-row { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<nav class="topbar">
+    <a class="topbar-brand" href="index.html">
+        <i class="fas fa-seedling icon"></i>
+        <span class="name">N.Ayu Tahu</span>
+    </a>
+    <div class="topbar-title">
+        <i class="fas fa-user-shield"></i>
+        Kelola Akun Admin
+    </div>
+    <a class="back-btn" href="index.html">
+        <i class="fas fa-arrow-left"></i> Kembali
+    </a>
+</nav>
+
+<div class="page-wrapper">
+
+    <!-- ── GATE SCREEN ── -->
+    <div id="gateScreen">
+        <div class="gate-card">
+            <div class="gate-icon"><i class="fas fa-shield-halved"></i></div>
+            <h2>Verifikasi Keamanan</h2>
+            <p>Halaman ini dilindungi. Masukkan <strong>Master Password</strong> untuk mengakses pengaturan akun admin.</p>
+            <div class="field">
+                <div class="input-wrap">
+                    <input type="password" id="masterPwInput" placeholder="Master password..." autocomplete="off">
+                    <button class="toggle-pw" onclick="togglePw('masterPwInput', this)"><i class="fas fa-eye"></i></button>
+                </div>
+            </div>
+            <button class="btn btn-primary-s" onclick="verifyMaster()">
+                <i class="fas fa-unlock"></i> Buka Halaman
+            </button>
+            <div class="alert" id="gateAlert"></div>
+            <p class="gate-hint"><i class="fas fa-info-circle"></i> Default master password: <strong>master123</strong></p>
+        </div>
+    </div>
+
+    <!-- ── MAIN SCREEN ── -->
+    <div id="mainScreen">
+
+        <div class="page-header">
+            <h1>Kelola <span>Akun Admin</span></h1>
+            <p>Buat, reset password, dan kelola akun admin N.Ayu Tahu</p>
+        </div>
+
+        <!-- DAFTAR AKUN -->
+        <div class="accounts-card">
+            <div class="card-header">
+                <div class="card-header-icon icon-blue"><i class="fas fa-users"></i></div>
+                <div>
+                    <h3>Daftar Akun Admin</h3>
+                    <p>Semua akun yang terdaftar</p>
+                </div>
+            </div>
+            <div style="overflow-x:auto">
+                <table class="accounts-table">
+                    <thead>
+                        <tr>
+                            <th>No</th>
+                            <th>Akun</th>
+                            <th>Tipe</th>
+                            <th>Dibuat</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="accountsTableBody">
+                        <tr><td colspan="5" style="text-align:center;padding:24px;color:#aaa"><i class="fas fa-spinner fa-spin"></i> Memuat...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- CREATE + RESET GRID -->
+        <div class="cards-grid">
+
+            <!-- BUAT AKUN BARU -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-header-icon icon-orange"><i class="fas fa-user-plus"></i></div>
+                    <div>
+                        <h3>Buat Akun Baru</h3>
+                        <p>Tambah akun admin baru</p>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="field">
+                        <label>Username</label>
+                        <input type="text" id="newUsername" placeholder="cth: adminbaru" autocomplete="off"
+                            oninput="this.value=this.value.toLowerCase().replace(/\s/g,'')">
+                    </div>
+                    <div class="field">
+                        <label>Password Baru</label>
+                        <div class="input-wrap">
+                            <input type="password" id="newPassword" placeholder="Min. 6 karakter"
+                                oninput="checkStrength(this.value,'newStrengthFill','newStrengthLabel')">
+                            <button class="toggle-pw" onclick="togglePw('newPassword', this)"><i class="fas fa-eye"></i></button>
+                        </div>
+                        <div class="strength-bar-wrap">
+                            <div class="strength-bar"><div class="strength-fill" id="newStrengthFill"></div></div>
+                            <div class="strength-label" id="newStrengthLabel"></div>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label>Konfirmasi Password</label>
+                        <div class="input-wrap">
+                            <input type="password" id="newPasswordConfirm" placeholder="Ulangi password">
+                            <button class="toggle-pw" onclick="togglePw('newPasswordConfirm', this)"><i class="fas fa-eye"></i></button>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary-s" onclick="createAccount()">
+                        <i class="fas fa-plus-circle"></i> Buat Akun
+                    </button>
+                    <div class="alert" id="createAlert"></div>
+                </div>
+            </div>
+
+            <!-- RESET PASSWORD -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-header-icon icon-green"><i class="fas fa-key"></i></div>
+                    <div>
+                        <h3>Reset Password</h3>
+                        <p>Ganti password akun yang ada</p>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="field">
+                        <label>Pilih Akun</label>
+                        <select id="resetTargetAccount">
+                            <option value="">— Pilih akun —</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label>Password Baru</label>
+                        <div class="input-wrap">
+                            <input type="password" id="resetNewPw" placeholder="Min. 6 karakter"
+                                oninput="checkStrength(this.value,'resetStrengthFill','resetStrengthLabel')">
+                            <button class="toggle-pw" onclick="togglePw('resetNewPw', this)"><i class="fas fa-eye"></i></button>
+                        </div>
+                        <div class="strength-bar-wrap">
+                            <div class="strength-bar"><div class="strength-fill" id="resetStrengthFill"></div></div>
+                            <div class="strength-label" id="resetStrengthLabel"></div>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label>Konfirmasi Password</label>
+                        <div class="input-wrap">
+                            <input type="password" id="resetConfirmPw" placeholder="Ulangi password">
+                            <button class="toggle-pw" onclick="togglePw('resetConfirmPw', this)"><i class="fas fa-eye"></i></button>
+                        </div>
+                    </div>
+                    <button class="btn btn-success-s" onclick="resetPassword()">
+                        <i class="fas fa-rotate"></i> Reset Password
+                    </button>
+                    <div class="alert" id="resetAlert"></div>
+                </div>
+            </div>
+
+        </div><!-- /cards-grid -->
+
+        <!-- DANGER ZONE -->
+        <div class="danger-zone">
+            <div class="card-header">
+                <div class="card-header-icon icon-red"><i class="fas fa-triangle-exclamation"></i></div>
+                <div>
+                    <h3>Zona Berbahaya</h3>
+                    <p>Tindakan ini tidak bisa dibatalkan</p>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="danger-item">
+                    <div class="danger-item-info">
+                        <h4>Reset Semua Password ke Default</h4>
+                        <p>Kembalikan semua akun ke password bawaan (admin123 / tahu123)</p>
+                    </div>
+                    <button class="btn btn-danger-s btn-sm" onclick="confirmAction('resetAll')">
+                        <i class="fas fa-rotate-left"></i> Reset Semua
+                    </button>
+                </div>
+                <div class="danger-item">
+                    <div class="danger-item-info">
+                        <h4>Hapus Semua Akun Tambahan</h4>
+                        <p>Hapus semua akun kustom, sisakan hanya akun default (admin & nayutahu)</p>
+                    </div>
+                    <button class="btn btn-danger-s btn-sm" onclick="confirmAction('deleteCustom')">
+                        <i class="fas fa-trash-can"></i> Hapus Akun Tambahan
+                    </button>
+                </div>
+                <div class="danger-item">
+                    <div class="danger-item-info">
+                        <h4>Ganti Master Password</h4>
+                        <p>Ubah password yang melindungi halaman ini</p>
+                    </div>
+                    <button class="btn btn-danger-s btn-sm" onclick="openChangeMaster()">
+                        <i class="fas fa-lock"></i> Ganti Master
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </div><!-- /mainScreen -->
+</div><!-- /page-wrapper -->
+
+<!-- CONFIRM OVERLAY -->
+<div class="overlay" id="confirmOverlay">
+    <div class="confirm-box">
+        <div class="ci" id="confirmIcon">⚠️</div>
+        <h3 id="confirmTitle">Yakin?</h3>
+        <p id="confirmDesc">Tindakan ini tidak bisa dibatalkan.</p>
+        <div class="confirm-btns">
+            <button class="btn btn-danger-s" onclick="executeConfirm()" id="confirmYesBtn">Ya, Lanjutkan</button>
+            <button class="btn" style="background:#f0f0f0;color:#333" onclick="closeConfirm()">Batal</button>
+        </div>
+    </div>
+</div>
+
+<!-- CHANGE MASTER OVERLAY -->
+<div class="overlay" id="masterOverlay">
+    <div class="confirm-box" style="text-align:left">
+        <h3 style="margin-bottom:6px"><i class="fas fa-lock" style="color:var(--primary)"></i> Ganti Master Password</h3>
+        <p style="margin-bottom:20px;color:var(--gray);font-size:0.85rem">Password baru akan langsung aktif.</p>
+        <div class="field">
+            <label>Master Password Lama</label>
+            <div class="input-wrap">
+                <input type="password" id="oldMasterPw" placeholder="Password lama">
+                <button class="toggle-pw" onclick="togglePw('oldMasterPw',this)"><i class="fas fa-eye"></i></button>
+            </div>
+        </div>
+        <div class="field">
+            <label>Master Password Baru</label>
+            <div class="input-wrap">
+                <input type="password" id="newMasterPw" placeholder="Min. 6 karakter">
+                <button class="toggle-pw" onclick="togglePw('newMasterPw',this)"><i class="fas fa-eye"></i></button>
+            </div>
+        </div>
+        <div class="field" style="margin-bottom:20px">
+            <label>Konfirmasi Master Baru</label>
+            <div class="input-wrap">
+                <input type="password" id="confirmMasterPw" placeholder="Ulangi password baru">
+                <button class="toggle-pw" onclick="togglePw('confirmMasterPw',this)"><i class="fas fa-eye"></i></button>
+            </div>
+        </div>
+        <div class="alert" id="masterAlert"></div>
+        <div class="confirm-btns" style="margin-top:16px">
+            <button class="btn btn-primary-s" onclick="changeMasterPw()"><i class="fas fa-save"></i> Simpan</button>
+            <button class="btn" style="background:#f0f0f0;color:#333" onclick="closeMasterOverlay()">Batal</button>
+        </div>
+    </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+/* =========================================================
+   STORAGE KEYS
+   ========================================================= */
+const LS_ACCOUNTS   = 'nayutahu_admin_accounts';
+const LS_MASTER     = 'nayutahu_master_pw';
+const LS_GATE_PASS  = 'nayutahu_gate_ok'; // session unlock flag
+const DEFAULT_MASTER = 'master123';
+
+const DEFAULT_ACCOUNTS = [
+    { id: 1, username: 'admin',    password: 'admin123', type: 'default', createdAt: '2024-01-01' },
+    { id: 2, username: 'nayutahu', password: 'tahu123',  type: 'default', createdAt: '2024-01-01' },
+];
+
+/* =========================================================
+   HELPERS
+   ========================================================= */
+function getAccounts() {
+    try { return JSON.parse(localStorage.getItem(LS_ACCOUNTS)) || DEFAULT_ACCOUNTS; }
+    catch { return DEFAULT_ACCOUNTS; }
+}
+function saveAccounts(arr) {
+    localStorage.setItem(LS_ACCOUNTS, JSON.stringify(arr));
+    // Sync ke ADMIN_CREDS format yang dipakai index.html
+    localStorage.setItem('nayutahu_admin_creds_override', JSON.stringify(arr));
+}
+function getMasterPw() {
+    return localStorage.getItem(LS_MASTER) || DEFAULT_MASTER;
+}
+
+function showToast(msg, type='success') {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = `toast ${type} show`;
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+function showAlert(id, msg, type='error') {
+    const el = document.getElementById(id);
+    el.className = `alert alert-${type} show`;
+    el.innerHTML = `<i class="fas fa-${type==='success'?'check-circle':type==='warning'?'triangle-exclamation':'times-circle'}"></i> ${msg}`;
+    clearTimeout(el._timer);
+    el._timer = setTimeout(() => el.classList.remove('show'), 4000);
+}
+
+function togglePw(inputId, btn) {
+    const inp = document.getElementById(inputId);
+    const icon = btn.querySelector('i');
+    if (inp.type === 'password') {
+        inp.type = 'text';
+        icon.className = 'fas fa-eye-slash';
+    } else {
+        inp.type = 'password';
+        icon.className = 'fas fa-eye';
+    }
+}
+
+function checkStrength(val, fillId, labelId) {
+    const fill  = document.getElementById(fillId);
+    const label = document.getElementById(labelId);
+    if (!val) { fill.style.width = '0'; label.textContent = ''; return; }
+    let score = 0;
+    if (val.length >= 6)  score++;
+    if (val.length >= 10) score++;
+    if (/[A-Z]/.test(val)) score++;
+    if (/[0-9]/.test(val)) score++;
+    if (/[^A-Za-z0-9]/.test(val)) score++;
+    const levels = [
+        { pct: '15%', bg: '#e74c3c', text: 'Sangat Lemah' },
+        { pct: '30%', bg: '#e74c3c', text: 'Lemah' },
+        { pct: '55%', bg: '#f39c12', text: 'Sedang' },
+        { pct: '80%', bg: '#2ecc71', text: 'Kuat' },
+        { pct: '100%',bg: '#00b894', text: 'Sangat Kuat' },
+    ];
+    const l = levels[Math.min(score, 4)];
+    fill.style.width = l.pct;
+    fill.style.background = l.bg;
+    label.textContent = l.text;
+    label.style.color = l.bg;
+}
+
+/* =========================================================
+   GATE (master password verification)
+   ========================================================= */
+function verifyMaster() {
+    const val = document.getElementById('masterPwInput').value;
+    if (!val) { showAlert('gateAlert', 'Masukkan master password.'); return; }
+    if (val === getMasterPw()) {
+        sessionStorage.setItem(LS_GATE_PASS, '1');
+        document.getElementById('gateScreen').style.display = 'none';
+        document.getElementById('mainScreen').style.display = 'block';
+        loadAll();
+    } else {
+        showAlert('gateAlert', 'Master password salah.');
+        document.getElementById('masterPwInput').value = '';
+    }
+}
+
+document.getElementById('masterPwInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') verifyMaster();
+});
+
+// Auto-unlock if already verified this session
+if (sessionStorage.getItem(LS_GATE_PASS) === '1') {
+    document.getElementById('gateScreen').style.display = 'none';
+    document.getElementById('mainScreen').style.display = 'block';
+    // Will call loadAll() after DOM is ready
+    document.addEventListener('DOMContentLoaded', loadAll);
+}
+
+/* =========================================================
+   LOAD ALL DATA
+   ========================================================= */
+function loadAll() {
+    renderAccountsTable();
+    populateResetSelect();
+}
+
+/* =========================================================
+   RENDER ACCOUNTS TABLE
+   ========================================================= */
+function renderAccountsTable() {
+    const accounts = getAccounts();
+    const tbody = document.getElementById('accountsTableBody');
+    if (!accounts.length) {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:24px;color:#aaa">Belum ada akun</td></tr>';
+        return;
+    }
+    tbody.innerHTML = accounts.map((acc, i) => {
+        const initials = acc.username.slice(0,2).toUpperCase();
+        const badge = acc.type === 'default'
+            ? '<span class="badge-default">Default</span>'
+            : acc.type === 'custom'
+            ? '<span class="badge-custom">Kustom</span>'
+            : '<span class="badge-local">Lokal</span>';
+        const date = acc.createdAt ? new Date(acc.createdAt).toLocaleDateString('id-ID', {day:'2-digit',month:'short',year:'numeric'}) : '—';
+        const canDelete = acc.type !== 'default';
+        return `<tr>
+            <td style="color:#aaa;font-size:0.82rem">${i+1}</td>
+            <td>
+                <span class="account-avatar">${initials}</span>
+                <strong>${acc.username}</strong>
+            </td>
+            <td>${badge}</td>
+            <td style="color:#888;font-size:0.82rem">${date}</td>
+            <td>
+                <button class="tbl-action tbl-reset" onclick="quickResetInline(${acc.id}, '${acc.username}')">
+                    <i class="fas fa-key"></i> Reset
+                </button>
+                ${canDelete ? `<button class="tbl-action tbl-delete" onclick="deleteAccountById(${acc.id}, '${acc.username}')"><i class="fas fa-trash"></i> Hapus</button>` : ''}
+            </td>
+        </tr>`;
+    }).join('');
+}
+
+function populateResetSelect() {
+    const accounts = getAccounts();
+    const sel = document.getElementById('resetTargetAccount');
+    sel.innerHTML = '<option value="">— Pilih akun —</option>' +
+        accounts.map(a => `<option value="${a.id}">${a.username} (${a.type === 'default' ? 'Default' : 'Kustom'})</option>`).join('');
+}
+
+/* =========================================================
+   CREATE ACCOUNT
+   ========================================================= */
+function createAccount() {
+    const username = document.getElementById('newUsername').value.trim();
+    const pw       = document.getElementById('newPassword').value;
+    const pw2      = document.getElementById('newPasswordConfirm').value;
+
+    if (!username) { showAlert('createAlert', 'Username tidak boleh kosong.'); return; }
+    if (username.length < 3) { showAlert('createAlert', 'Username minimal 3 karakter.'); return; }
+    if (!/^[a-z0-9_]+$/.test(username)) { showAlert('createAlert', 'Username hanya boleh huruf kecil, angka, dan underscore.'); return; }
+    if (!pw) { showAlert('createAlert', 'Password tidak boleh kosong.'); return; }
+    if (pw.length < 6) { showAlert('createAlert', 'Password minimal 6 karakter.'); return; }
+    if (pw !== pw2) { showAlert('createAlert', 'Konfirmasi password tidak cocok.'); return; }
+
+    const accounts = getAccounts();
+    if (accounts.find(a => a.username === username)) {
+        showAlert('createAlert', `Username "${username}" sudah digunakan.`);
+        return;
+    }
+
+    const newAcc = {
+        id: Date.now(),
+        username,
+        password: pw,
+        type: 'custom',
+        createdAt: new Date().toISOString().split('T')[0],
+    };
+    accounts.push(newAcc);
+    saveAccounts(accounts);
+
+    // Reset form
+    document.getElementById('newUsername').value = '';
+    document.getElementById('newPassword').value = '';
+    document.getElementById('newPasswordConfirm').value = '';
+    document.getElementById('newStrengthFill').style.width = '0';
+    document.getElementById('newStrengthLabel').textContent = '';
+
+    showAlert('createAlert', `Akun "${username}" berhasil dibuat!`, 'success');
+    showToast(`✅ Akun "${username}" dibuat!`);
+    loadAll();
+}
+
+/* =========================================================
+   RESET PASSWORD (form)
+   ========================================================= */
+function resetPassword() {
+    const id  = parseInt(document.getElementById('resetTargetAccount').value);
+    const pw  = document.getElementById('resetNewPw').value;
+    const pw2 = document.getElementById('resetConfirmPw').value;
+
+    if (!id) { showAlert('resetAlert', 'Pilih akun terlebih dahulu.'); return; }
+    if (!pw) { showAlert('resetAlert', 'Password baru tidak boleh kosong.'); return; }
+    if (pw.length < 6) { showAlert('resetAlert', 'Password minimal 6 karakter.'); return; }
+    if (pw !== pw2) { showAlert('resetAlert', 'Konfirmasi password tidak cocok.'); return; }
+
+    const accounts = getAccounts();
+    const idx = accounts.findIndex(a => a.id === id);
+    if (idx === -1) { showAlert('resetAlert', 'Akun tidak ditemukan.'); return; }
+
+    accounts[idx].password = pw;
+    saveAccounts(accounts);
+
+    document.getElementById('resetNewPw').value = '';
+    document.getElementById('resetConfirmPw').value = '';
+    document.getElementById('resetStrengthFill').style.width = '0';
+    document.getElementById('resetStrengthLabel').textContent = '';
+
+    showAlert('resetAlert', `Password "${accounts[idx].username}" berhasil direset!`, 'success');
+    showToast(`🔑 Password "${accounts[idx].username}" diperbarui!`);
+}
+
+/* =========================================================
+   QUICK RESET (inline dari tabel)
+   ========================================================= */
+function quickResetInline(id, username) {
+    const newPw = prompt(`Reset password untuk akun "${username}".\n\nMasukkan password baru (min. 6 karakter):`);
+    if (newPw === null) return;
+    if (!newPw || newPw.length < 6) {
+        showToast('❌ Password minimal 6 karakter!', 'error');
+        return;
+    }
+    const accounts = getAccounts();
+    const idx = accounts.findIndex(a => a.id === id);
+    if (idx === -1) { showToast('Akun tidak ditemukan', 'error'); return; }
+    accounts[idx].password = newPw;
+    saveAccounts(accounts);
+    showToast(`🔑 Password "${username}" direset!`);
+    loadAll();
+}
+
+/* =========================================================
+   DELETE ACCOUNT
+   ========================================================= */
+function deleteAccountById(id, username) {
+    pendingAction = { type: 'deleteSingle', id, username };
+    document.getElementById('confirmIcon').textContent = '🗑️';
+    document.getElementById('confirmTitle').textContent = `Hapus akun "${username}"?`;
+    document.getElementById('confirmDesc').textContent = `Akun ini akan dihapus permanen dan tidak bisa dikembalikan.`;
+    document.getElementById('confirmOverlay').classList.add('active');
+}
+
+/* =========================================================
+   CONFIRM DIALOG
+   ========================================================= */
+let pendingAction = null;
+
+function confirmAction(type) {
+    pendingAction = { type };
+    const configs = {
+        resetAll: {
+            icon: '🔄', title: 'Reset Semua Password?',
+            desc: 'Semua password akan dikembalikan ke nilai default (admin123 / tahu123). Akun kustom akan dihapus.'
+        },
+        deleteCustom: {
+            icon: '🗑️', title: 'Hapus Semua Akun Kustom?',
+            desc: 'Semua akun yang dibuat manual akan dihapus. Hanya admin dan nayutahu yang tersisa.'
+        },
+    };
+    const c = configs[type] || { icon:'⚠️', title:'Yakin?', desc:'Tindakan ini tidak bisa dibatalkan.' };
+    document.getElementById('confirmIcon').textContent  = c.icon;
+    document.getElementById('confirmTitle').textContent = c.title;
+    document.getElementById('confirmDesc').textContent  = c.desc;
+    document.getElementById('confirmOverlay').classList.add('active');
+}
+
+function closeConfirm() {
+    document.getElementById('confirmOverlay').classList.remove('active');
+    pendingAction = null;
+}
+
+function executeConfirm() {
+    if (!pendingAction) return;
+    const { type, id, username } = pendingAction;
+    closeConfirm();
+
+    if (type === 'resetAll') {
+        saveAccounts([...DEFAULT_ACCOUNTS]);
+        showToast('🔄 Semua akun direset ke default!', 'warning');
+        loadAll();
+    } else if (type === 'deleteCustom') {
+        const defaultOnly = DEFAULT_ACCOUNTS.map(a => ({...a}));
+        saveAccounts(defaultOnly);
+        showToast('🗑️ Akun kustom dihapus!', 'warning');
+        loadAll();
+    } else if (type === 'deleteSingle') {
+        const accounts = getAccounts().filter(a => a.id !== id);
+        saveAccounts(accounts);
+        showToast(`🗑️ Akun "${username}" dihapus!`);
+        loadAll();
+    }
+}
+
+/* =========================================================
+   CHANGE MASTER PASSWORD
+   ========================================================= */
+function openChangeMaster() {
+    document.getElementById('oldMasterPw').value = '';
+    document.getElementById('newMasterPw').value = '';
+    document.getElementById('confirmMasterPw').value = '';
+    document.getElementById('masterAlert').classList.remove('show');
+    document.getElementById('masterOverlay').classList.add('active');
+}
+function closeMasterOverlay() {
+    document.getElementById('masterOverlay').classList.remove('active');
+}
+function changeMasterPw() {
+    const oldPw = document.getElementById('oldMasterPw').value;
+    const newPw = document.getElementById('newMasterPw').value;
+    const cnfPw = document.getElementById('confirmMasterPw').value;
+
+    if (oldPw !== getMasterPw()) { showAlert('masterAlert', 'Master password lama salah.'); return; }
+    if (!newPw || newPw.length < 6) { showAlert('masterAlert', 'Password baru minimal 6 karakter.'); return; }
+    if (newPw !== cnfPw) { showAlert('masterAlert', 'Konfirmasi tidak cocok.'); return; }
+
+    localStorage.setItem(LS_MASTER, newPw);
+    closeMasterOverlay();
+    showToast('🔒 Master password diperbarui!');
+}
+
+/* =========================================================
+   CLOSE OVERLAY ON BACKDROP CLICK
+   ========================================================= */
+document.getElementById('confirmOverlay').addEventListener('click', e => {
+    if (e.target === document.getElementById('confirmOverlay')) closeConfirm();
+});
+document.getElementById('masterOverlay').addEventListener('click', e => {
+    if (e.target === document.getElementById('masterOverlay')) closeMasterOverlay();
+});
+
+/* =========================================================
+   INIT
+   ========================================================= */
+// If not yet verified, show gate
+if (sessionStorage.getItem(LS_GATE_PASS) !== '1') {
+    document.getElementById('gateScreen').style.display = 'flex';
+    document.getElementById('mainScreen').style.display = 'none';
+} else {
+    document.getElementById('gateScreen').style.display = 'none';
+    document.getElementById('mainScreen').style.display = 'block';
+    loadAll();
+}
+</script>
+</body>
+</html>
