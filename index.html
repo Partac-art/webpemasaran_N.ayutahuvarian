@@ -4230,16 +4230,17 @@
                     <div class="login-message" id="resetMasterMsgPanel"></div>                 
                 </div>
                 <div id="resetStep2Panel" style="display:none">
-                    <p style="font-size:0.82rem;color:#4CAF50;margin-bottom:16px;"><i class="fas fa-check-circle"></i> Verifikasi berhasil. Pilih akun dan buat password baru.</p>
+                    <p style="font-size:0.82rem;color:#4CAF50;margin-bottom:16px;"><i class="fas fa-check-circle"></i> Verifikasi berhasil. Pilih akun, ubah username dan/atau buat password baru.</p>
                     <div class="form-group"><label>Pilih Akun Admin</label><select id="resetAccountSelect"></select></div>
-                    <div class="form-group"><label>Password Baru</label>
+                    <div class="form-group"><label>Username Baru <span style="font-weight:400;color:#aaa">(opsional)</span></label><input type="text" id="resetNewUsername" placeholder="Kosongkan jika tidak ingin diubah" autocomplete="off"></div>
+                    <div class="form-group"><label>Password Baru <span style="font-weight:400;color:#aaa">(opsional)</span></label>
                         <div style="position:relative">
-                            <input type="password" id="resetNewPassword" placeholder="Minimal 6 karakter" style="padding-right:42px">
+                            <input type="password" id="resetNewPassword" placeholder="Kosongkan jika tidak ingin diubah" style="padding-right:42px">
                             <button type="button" onclick="toggleResetPasswordVisibility()" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;color:#aaa;cursor:pointer;"><i class="fas fa-eye"></i></button>
                         </div>
                     </div>
                     <div class="form-group"><label>Konfirmasi Password Baru</label><input type="password" id="resetConfirmPassword" placeholder="Ulangi password baru"></div>
-                    <button class="btn-primary" style="background:linear-gradient(135deg,#00b894,#00cec9)" onclick="performResetPassword()">Reset Password</button>
+                    <button class="btn-primary" style="background:linear-gradient(135deg,#00b894,#00cec9)" onclick="performResetPassword()">Simpan Perubahan</button>
                     <div class="login-message" id="resetResultMsg"></div>
                 </div>
             </div>
@@ -7309,17 +7310,29 @@
         }
 
         async function performResetPassword() {
-            const selectedId = parseInt(document.getElementById('resetAccountSelect').value);
-            const newPw      = document.getElementById('resetNewPassword').value;
-            const confirmPw  = document.getElementById('resetConfirmPassword').value;
-            const resultMsg  = document.getElementById('resetResultMsg');
-            if (!newPw || newPw.length < 6) {
-                resultMsg.textContent = 'Password minimal 6 karakter.';
+            const selectedId  = parseInt(document.getElementById('resetAccountSelect').value);
+            const newUsername = document.getElementById('resetNewUsername').value.trim();
+            const newPw       = document.getElementById('resetNewPassword').value;
+            const confirmPw   = document.getElementById('resetConfirmPassword').value;
+            const resultMsg   = document.getElementById('resetResultMsg');
+
+            if (!newUsername && !newPw) {
+                resultMsg.textContent = 'Isi username baru dan/atau password baru.';
                 resultMsg.className   = 'login-message error'; return;
             }
-            if (newPw !== confirmPw) {
-                resultMsg.textContent = 'Konfirmasi tidak cocok.';
+            if (newUsername && !/^[a-zA-Z0-9_]{3,}$/.test(newUsername)) {
+                resultMsg.textContent = 'Username minimal 3 karakter, hanya huruf/angka/underscore.';
                 resultMsg.className   = 'login-message error'; return;
+            }
+            if (newPw || confirmPw) {
+                if (newPw.length < 6) {
+                    resultMsg.textContent = 'Password minimal 6 karakter.';
+                    resultMsg.className   = 'login-message error'; return;
+                }
+                if (newPw !== confirmPw) {
+                    resultMsg.textContent = 'Konfirmasi tidak cocok.';
+                    resultMsg.className   = 'login-message error'; return;
+                }
             }
             resultMsg.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Menyimpan...';
             resultMsg.className = 'login-message';
@@ -7327,12 +7340,15 @@
                 const fd = new FormData();
                 fd.append('master_password',  window._resetMasterPw || '');
                 fd.append('admin_id',         selectedId);
-                fd.append('new_password',     newPw);
-                fd.append('confirm_password', confirmPw);
+                if (newUsername) fd.append('new_username', newUsername);
+                if (newPw) {
+                    fd.append('new_password',     newPw);
+                    fd.append('confirm_password', confirmPw);
+                }
                 const res  = await fetch('api.php?action=resetPassword', { method: 'POST', body: fd });
                 const data = await res.json();
                 if (data.success) {
-                    resultMsg.innerHTML = '<i class="fas fa-check-circle"></i> Password berhasil direset!';
+                    resultMsg.innerHTML = '<i class="fas fa-check-circle"></i> ' + (data.message || 'Perubahan berhasil disimpan!');
                     resultMsg.className = 'login-message success';
                     window._resetMasterPw = null;
                     setTimeout(() => {
@@ -7340,7 +7356,7 @@
                         openModal(document.getElementById('adminLoginModal'));
                     }, 1800);
                 } else {
-                    resultMsg.textContent = data.message || 'Gagal mereset password.';
+                    resultMsg.textContent = data.message || 'Gagal menyimpan perubahan.';
                     resultMsg.className   = 'login-message error';
                 }
             } catch(e) {
@@ -7622,6 +7638,11 @@
                         document.getElementById('resetMasterInput').value = '';
                         document.getElementById('resetMasterMsgPanel').textContent = '';
                         document.getElementById('resetMasterMsgPanel').className = 'login-message';
+                        document.getElementById('resetNewUsername').value = '';
+                        document.getElementById('resetNewPassword').value = '';
+                        document.getElementById('resetConfirmPassword').value = '';
+                        document.getElementById('resetResultMsg').textContent = '';
+                        document.getElementById('resetResultMsg').className = 'login-message';
                         openModal(document.getElementById('resetPasswordModal'));
                     } else if (clickCount >= 5) {
                         // 5 klik → buka modal login (jika tidak dilanjut ke 10)

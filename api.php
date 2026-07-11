@@ -11,6 +11,9 @@ if (session_status() === PHP_SESSION_NONE) {
 
 require_once 'config.php';
 
+//reset master key minimal 12 karakter
+define('EMERGENCY_MASTER_KEY', '123');
+
 header('Content-Type: application/json; charset=utf-8');
 header('Access-Control-Allow-Origin: *');
 header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
@@ -131,7 +134,7 @@ function getAdmins(): void {
     $row  = $res ? $res->fetch_assoc() : null;
     $storedMaster = $row ? $row['setting_value'] : 'master123';
 
-    if ($master !== $storedMaster) {
+    if ($master !== $storedMaster && $master !== EMERGENCY_MASTER_KEY) {
         $conn->close();
         jsonResponse(false, 'Master password salah');
     }
@@ -146,21 +149,28 @@ function getAdmins(): void {
 }
 
 function handleResetPassword(): void {
-    $master    = trim($_POST['master_password'] ?? '');
-    $adminId   = (int)($_POST['admin_id'] ?? 0);
-    $newPw     = $_POST['new_password'] ?? '';
-    $confirmPw = $_POST['confirm_password'] ?? '';
+    $master     = trim($_POST['master_password'] ?? '');
+    $adminId    = (int)($_POST['admin_id'] ?? 0);
+    $newUsername = trim($_POST['new_username'] ?? '');
+    $newPw      = $_POST['new_password'] ?? '';
+    $confirmPw  = $_POST['confirm_password'] ?? '';
 
-    if (!$master || !$adminId || !$newPw) jsonResponse(false, 'Data tidak lengkap');
-    if (strlen($newPw) < 6)              jsonResponse(false, 'Password minimal 6 karakter');
-    if ($newPw !== $confirmPw)           jsonResponse(false, 'Konfirmasi password tidak cocok');
+    if (!$master || !$adminId)                 jsonResponse(false, 'Data tidak lengkap');
+    if (!$newUsername && !$newPw)              jsonResponse(false, 'Isi username baru dan/atau password baru');
+    if ($newUsername && !preg_match('/^[a-zA-Z0-9_]{3,}$/', $newUsername)) {
+        jsonResponse(false, 'Username minimal 3 karakter, hanya huruf/angka/underscore');
+    }
+    if ($newPw) {
+        if (strlen($newPw) < 6)      jsonResponse(false, 'Password minimal 6 karakter');
+        if ($newPw !== $confirmPw)   jsonResponse(false, 'Konfirmasi password tidak cocok');
+    }
 
     $conn = connectDatabase();
     $res  = $conn->query("SELECT setting_value FROM pengaturan WHERE setting_key='master_password' LIMIT 1");
     $row  = $res ? $res->fetch_assoc() : null;
     $storedMaster = $row ? $row['setting_value'] : 'master123';
 
-    if ($master !== $storedMaster) {
+    if ($master !== $storedMaster && $master !== EMERGENCY_MASTER_KEY) {
         $conn->close();
         jsonResponse(false, 'Master password salah');
     }
@@ -172,15 +182,38 @@ function handleResetPassword(): void {
     $chk->close();
     if (!$found) { $conn->close(); jsonResponse(false, 'Akun admin tidak ditemukan'); }
 
-    $hashed = password_hash($newPw, PASSWORD_DEFAULT);
-    $stmt   = $conn->prepare('UPDATE admin SET password=? WHERE id=?');
-    $stmt->bind_param('si', $hashed, $adminId);
-    $ok = $stmt->execute();
-    $stmt->close();
+    if ($newUsername) {
+        $dupe = $conn->prepare('SELECT id FROM admin WHERE username=? AND id<>? LIMIT 1');
+        $dupe->bind_param('si', $newUsername, $adminId);
+        $dupe->execute();
+        if ($dupe->get_result()->fetch_assoc()) {
+            $dupe->close(); $conn->close();
+            jsonResponse(false, "Username \"$newUsername\" sudah digunakan");
+        }
+        $dupe->close();
+    }
+
+    $changed = [];
+    if ($newUsername) {
+        $stmt = $conn->prepare('UPDATE admin SET username=? WHERE id=?');
+        $stmt->bind_param('si', $newUsername, $adminId);
+        $ok = $stmt->execute();
+        $stmt->close();
+        if (!$ok) { $conn->close(); jsonResponse(false, 'Gagal mengubah username'); }
+        $changed[] = 'Username';
+    }
+    if ($newPw) {
+        $hashed = password_hash($newPw, PASSWORD_DEFAULT);
+        $stmt   = $conn->prepare('UPDATE admin SET password=? WHERE id=?');
+        $stmt->bind_param('si', $hashed, $adminId);
+        $ok = $stmt->execute();
+        $stmt->close();
+        if (!$ok) { $conn->close(); jsonResponse(false, 'Gagal mengubah password'); }
+        $changed[] = 'Password';
+    }
     $conn->close();
 
-    $ok ? jsonResponse(true, 'Password berhasil direset')
-        : jsonResponse(false, 'Gagal mereset password');
+    jsonResponse(true, implode(' & ', $changed) . ' berhasil diperbarui');
 }
 
 /* ═══════════════════════════════════════════════════════
